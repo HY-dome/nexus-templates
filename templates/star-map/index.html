@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>StarMap · 三维轨道星系图模板</title>
+    <style>
+      :root {
+        --line: rgba(120, 190, 255, 0.16);
+        --dim: rgba(160, 190, 220, 0.55);
+        --cyan: #22d3ee;
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(120% 90% at 50% 0%, #081326 0%, #04070f 55%, #010307 100%);
+        color: #e6f1ff;
+        font: 13px/1.5 "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        overflow: hidden;
+      }
+      #stage { position: fixed; inset: 0; }
+      #stage::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 88px;
+        background: linear-gradient(to top, rgba(1, 3, 7, 0.92), rgba(1, 3, 7, 0));
+        pointer-events: none;
+      }
+      #map { display: block; width: 100%; height: 100%; }
+
+      .hud { position: fixed; z-index: 5; }
+      .hud-tl { left: 16px; top: 14px; }
+      .hud-tr { right: 16px; top: 14px; display: flex; gap: 6px; }
+      .hud-bl {
+        left: 16px;
+        bottom: 12px;
+        right: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 7px;
+        pointer-events: none;
+      }
+
+      .eyebrow { font: 600 10.5px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.22em; color: rgba(34, 211, 238, 0.62); }
+      .stats { margin-top: 4px; font: 500 10px/1 ui-monospace, Menlo, monospace; color: rgba(255, 255, 255, 0.35); }
+
+      button {
+        font: inherit;
+        color: rgba(230, 245, 255, 0.85);
+        background: rgba(6, 12, 24, 0.72);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 9px;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      button:hover { border-color: rgba(34, 211, 238, 0.45); color: #eafcff; }
+      button[aria-pressed="true"] { border-color: rgba(34, 211, 238, 0.6); color: #7ef0ff; }
+
+      .legend { display: flex; flex-wrap: wrap; gap: 6px 12px; max-width: 100%; font: 500 10.5px/1 ui-monospace, Menlo, monospace; color: var(--dim); }
+      .legend i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+      .tips { font: 500 10px/1 ui-monospace, Menlo, monospace; color: rgba(160, 200, 230, 0.38); }
+
+      #card {
+        position: fixed;
+        right: 16px;
+        bottom: 56px;
+        width: 232px;
+        padding: 12px 13px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: rgba(4, 9, 18, 0.82);
+        backdrop-filter: blur(8px);
+        opacity: 0;
+        transform: translateY(6px);
+        transition: opacity 0.18s ease, transform 0.18s ease;
+        pointer-events: none;
+      }
+      #card.show { opacity: 1; transform: none; }
+      #card .k { font: 600 9.5px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.2em; color: rgba(34, 211, 238, 0.6); }
+      #card .t { margin-top: 6px; font-size: 14px; font-weight: 700; }
+      #card .s { margin-top: 3px; font-size: 11.5px; color: var(--dim); }
+      #card .row { margin-top: 8px; display: flex; justify-content: space-between; font-size: 11.5px; }
+      #card .row span:first-child { color: var(--dim); }
+
+      @media (max-width: 640px) {
+        .hud-bl .legend { display: none; }
+        .tips { font-size: 9.5px; }
+        .eyebrow .long { display: none; }
+        .hud-tl { right: 190px; }
+        .hud-tr button { padding: 6px 8px; font-size: 12px; }
+        #card { left: 16px; right: 16px; width: auto; bottom: 64px; }
+        button { padding: 7px 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="map"></canvas></div>
+
+    <div class="hud hud-tl">
+      <div class="eyebrow">ORBITAL MAP<span class="long"> · 3D TEMPLATE</span></div>
+      <div class="stats" id="stats">—</div>
+    </div>
+
+    <div class="hud hud-tr">
+      <button id="btn-auto" aria-pressed="true" title="自转开关">自转</button>
+      <button id="btn-in" title="放大">＋</button>
+      <button id="btn-out" title="缩小">－</button>
+      <button id="btn-reset" title="复位（也可以双击画布）">复位</button>
+    </div>
+
+    <div id="card">
+      <div class="k">SELECTED</div>
+      <div class="t" id="card-title">—</div>
+      <div class="s" id="card-sub">—</div>
+      <div class="row"><span>类型</span><span id="card-kind">—</span></div>
+    </div>
+
+    <div class="hud hud-bl">
+      <div class="legend" id="legend"></div>
+      <div class="tips">拖动 = 360° 任意方向旋转 · 滚轮 = 缩放 · 点星系 = 聚焦 · 双击 = 复位</div>
+    </div>
+
+    <script src="./data.sample.js"></script>
+    <script src="./starmap.js"></script>
+    <script>
+      (async () => {
+        const { StarMap } = window;
+
+        // 双击打开时用 data.sample.js（file:// 下 fetch 本地 JSON 会被拦）；
+        // 用 http 服务打开时优先 fetch 同目录的 data.sample.json，方便直接改数据看效果
+        let data = window.SAMPLE_DATA;
+        try {
+          const res = await fetch("./data.sample.json", { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        } catch {
+          /* 走内置示例数据 */
+        }
+
+        const canvas = document.getElementById("map");
+        const stats = document.getElementById("stats");
+        const legend = document.getElementById("legend");
+        const card = document.getElementById("card");
+
+        const map = StarMap.create(canvas, data, {
+          autoRotate: 0.02,
+          hint: false, // 底部操作提示由演示页自己的 HUD 承担
+          onSelect(node) {
+            if (!node) {
+              card.classList.remove("show");
+              return;
+            }
+            card.classList.add("show");
+            document.getElementById("card-title").textContent = node.label;
+            document.getElementById("card-sub").textContent = node.ecosystem
+              ? `${node.ecosystem.label} 生态 · ${node.ecosystem.id}`
+              : "独立节点（未归入生态）";
+            document.getElementById("card-kind").textContent =
+              node.kind === "core" ? "中心星系核心" : node.kind === "member" ? "生态成员星" : "游离星";
+          },
+        });
+
+        const ecoCount = data.ecosystems.length;
+        const starCount = data.ecosystems.reduce((n, e) => n + (e.members?.length ?? 0), 0);
+        stats.textContent = `${ecoCount} 星系 · ${starCount} 成员星 · ${data.bridges?.length ?? 0} 星际桥`;
+
+        const shown = data.ecosystems.slice(0, 8);
+        legend.innerHTML =
+          shown.map((e) => `<span><i style="background:${e.color}"></i>${e.label}</span>`).join("") +
+          (data.ecosystems.length > shown.length ? `<span>+${data.ecosystems.length - shown.length} 个生态</span>` : "");
+
+        document.getElementById("btn-in").onclick = () => map.zoom(1.2);
+        document.getElementById("btn-out").onclick = () => map.zoom(0.83);
+        document.getElementById("btn-reset").onclick = () => map.reset();
+
+        const autoBtn = document.getElementById("btn-auto");
+        let auto = true;
+        autoBtn.onclick = () => {
+          auto = !auto;
+          map.options.autoRotate = auto ? 0.02 : 0;
+          autoBtn.setAttribute("aria-pressed", String(auto));
+        };
+
+        // 供自动化截图 / 外部调用
+        window.__starmap = map;
+      })();
+    </script>
+  </body>
+</html>

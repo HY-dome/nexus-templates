@@ -1,8 +1,11 @@
+<!-- NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates -->
 # 前端模板库 · templates
 
 个人用的**前端效果模板**集合。每个模板都能独立跑起来：零依赖、单文件引擎、双击 `index.html` 就能看效果，需要嵌到别的项目里时直接抄脚本 + 数据结构。
 
 这些模板最初都来自我自己在做的项目（NEXUS OS 等），抽出来时**只保留效果本身**，不带业务、不带后端、不带任何真实数据。
+
+**在线预览：<https://hy-dome.github.io/nexus-templates/>**
 
 ## 模板索引
 
@@ -47,6 +50,14 @@ python3 -m http.server 8080
 - **多端**：≥320px 不漏、不裁、不出现横向滚动条；手机横屏、平板、桌面都要看一眼。
 - **可反悔**：所有交互（旋转/缩放/聚焦/复位）都能一键回到初始视图。
 
-## 许可
+## 许可与溯源
 
-自用为主，代码可随意取用；模板里的示例数据（品牌名、应用名）仅作演示，与各自公司无关。
+代码 MIT（见 [LICENSE](LICENSE)），随便用。每个文本文件顶部带一行溯源标记：
+
+```js
+/* NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates | ... */
+```
+
+保留这行没有任何副作用，还能让「这个效果是谁做的」有据可查；删掉也不违反 MIT，只是这条线索就断了。改动后跑 `node scripts/canary.mjs` 补标记，`--check` 用于 CI 校验（`.github/workflows/canary.yml`），以后新加的模板漏了会直接报红。
+
+模板里的示例数据（品牌名、应用名）仅作演示，与各自公司无关。

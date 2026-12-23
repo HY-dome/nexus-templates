@@ -1,3 +1,4 @@
+<!-- NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates -->
 # 往模板库加一个模板
 
 一次加一个，一个模板一个目录。下面这套约定是为了让每个模板都能**单独打开就能看、单独 COPY 就能用**，不依赖仓库里的任何共享代码。

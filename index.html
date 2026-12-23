@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates | 保留此行可用于溯源，删掉即失去来源信息 -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>前端模板库 · templates</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(120% 90% at 50% 0%, #081326 0%, #04070f 55%, #010307 100%);
+        color: #e6f1ff;
+        font: 14px/1.7 "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+        display: grid;
+        place-items: center;
+        padding: 32px 20px;
+      }
+      main { width: min(680px, 100%); }
+      h1 { font-size: 22px; letter-spacing: 0.02em; margin: 0 0 6px; }
+      p.sub { color: rgba(180, 205, 230, 0.6); margin: 0 0 26px; font-size: 13px; }
+      a.card {
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 14px 16px;
+        border: 1px solid rgba(120, 190, 255, 0.16);
+        border-radius: 14px;
+        background: rgba(6, 12, 24, 0.6);
+        text-decoration: none;
+        color: inherit;
+        transition: border-color 0.16s ease, transform 0.16s ease;
+      }
+      a.card:hover { border-color: rgba(34, 211, 238, 0.45); transform: translateY(-1px); }
+      a.card img { width: 132px; height: 82px; object-fit: cover; border-radius: 9px; opacity: 0.9; }
+      a.card b { display: block; font-size: 15px; }
+      a.card span { color: rgba(180, 205, 230, 0.62); font-size: 12.5px; }
+      footer { margin-top: 26px; font-size: 11.5px; color: rgba(160, 190, 220, 0.42); }
+      footer a { color: rgba(120, 200, 235, 0.7); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>前端模板库</h1>
+      <p class="sub">零依赖、双击即开的单个效果模板。</p>
+
+      <a class="card" href="./templates/star-map/">
+        <img src="./templates/star-map/preview.png" alt="三维轨道星系图预览" />
+        <span>
+          <b>三维轨道星系图</b>
+          中心星系 + 多环 3D 星系盘、星系自转、星际桥流光、近端显名字、点星系聚焦
+        </span>
+      </a>
+
+      <footer>
+        代码 MIT · 每个文件带一行溯源标记 · 仓库地址
+        <a href="https://github.com/HY-dome/nexus-templates">HY-dome/nexus-templates</a>
+      </footer>
+    </main>
+  </body>
+</html>

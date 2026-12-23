@@ -1,3 +1,4 @@
+/* NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates | 保留此行可用于溯源，删掉即失去来源信息 */
 /**
  * StarMap — 三维轨道星系图（模板引擎，零依赖）
  *

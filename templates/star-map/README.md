@@ -1,3 +1,4 @@
+<!-- NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates -->
 # 三维轨道星系图 · star-map
 
 把一堆「分组 → 成员」的数据画成一张能转的星系图：中间是主星系，其余星系按成立年份分环围着它公转，星系之间用星际桥连起来。

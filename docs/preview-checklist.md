@@ -1,3 +1,4 @@
+<!-- NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates -->
 # 出图前先看一眼这几条
 
 - 桌面 1440×900、手机 390×844 各截一张

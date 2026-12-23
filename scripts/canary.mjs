@@ -18,14 +18,20 @@ export const OWNER = "github.com/HY-dome/nexus-templates";
 const TEXT_EXT = [".js", ".mjs", ".cjs", ".html", ".css", ".md", ".yml", ".yaml", ".sh", ".ts", ".jsx", ".tsx"];
 const SKIP = ["data.sample.json", "package-lock.json"];
 
-const commentFor = (file) =>
-  file.endsWith(".html")
-    ? `<!-- ${CANARY} | © HY-dome · ${OWNER} | 保留此行可用于溯源，删掉即失去来源信息 -->`
-    : file.endsWith(".md")
-      ? `<!-- ${CANARY} | © HY-dome · ${OWNER} -->`
-      : `/* ${CANARY} | © HY-dome · ${OWNER} | 保留此行可用于溯源，删掉即失去来源信息 */`;
+// 每种文件用各自合法的注释语法：YAML 用 #，HTML/MD 用 <!-- -->，其余用 /* */
+const commentFor = (file) => {
+  const body = `${CANARY} | © HY-dome · ${OWNER}`;
+  if (file.endsWith(".html")) return `<!-- ${body} | 保留此行可用于溯源，删掉即失去来源信息 -->`;
+  if (file.endsWith(".md")) return `<!-- ${body} -->`;
+  if (file.endsWith(".yml") || file.endsWith(".yaml")) return `# ${body} | 保留此行可用于溯源，删掉即失去来源信息`;
+  return `/* ${body} | 保留此行可用于溯源，删掉即失去来源信息 */`;
+};
+
+// 早期版本给 YAML 塞了 /* */，先把所有「注释形态不对」的标记行清掉再补
+const STRIP = /^\s*(?:\/\*|<!--|#)\s*NEXUS-TPL-CANARY[^\n]*?(?:\*\/|-->)?\s*\n/;
 
 function insert(content, file) {
+  content = content.replace(STRIP, "");
   const line = commentFor(file);
   // HTML：放在 doctype 之后，避免出现在 <html> 之前影响老解析器
   if (file.endsWith(".html")) {
@@ -45,7 +51,8 @@ export function needsCanary(file, content) {
   if (!TEXT_EXT.some((e) => file.endsWith(e))) return false;
   if (SKIP.some((s) => file.endsWith(s))) return false;
   if (file.startsWith("scripts/canary.mjs")) return false; // 自身保留字符串即可
-  return !content.includes(CANARY);
+  const line = commentFor(file);
+  return !content.split("\n").slice(0, 4).some((l) => l.trim() === line || (l.includes(CANARY) && l.trim().startsWith(line.slice(0, 2).trim())));
 }
 
 /** 返回改动过的文件列表；check=true 时只报告不写盘，用于 CI */

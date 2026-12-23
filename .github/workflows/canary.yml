@@ -1,20 +1,47 @@
 /* NEXUS-TPL-CANARY-7f3a9c2e | © HY-dome · github.com/HY-dome/nexus-templates | 保留此行可用于溯源，删掉即失去来源信息 */
 name: canary
 
-# 新加的文件（包括以后加的模板）如果没有溯源标记，这里会直接报红
+# 保证「以后加进来的代码」也带溯源标记：
+#   · push 到 main：自动补标记并提交（漏标不会溜过去）
+#   · PR：只校验，缺标记直接报红
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
-  check:
+  stamp:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: 检查每个文本文件是否带溯源标记
+      - name: 自动补溯源标记
+        run: |
+          node scripts/canary.mjs
+          if git diff --quiet; then
+            echo "全部已带标记"
+          else
+            git config user.name "canary-bot"
+            git config user.email "canary@users.noreply.github.com"
+            git add -A
+            git commit -m "chore(canary): 给新文件补溯源标记"
+            git push
+          fi
+
+  check:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: 校验溯源标记
         run: node scripts/canary.mjs --check
